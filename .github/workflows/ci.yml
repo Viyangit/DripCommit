@@ -33,4 +33,6 @@ jobs:
       - run: pnpm --filter @dripcommit/core build
       - run: pnpm --filter @dripcommit/adapters build
       - name: Redis Testcontainers (fail if Docker missing)
+        env:
+          DRIP_TESTCONTAINERS: "1"
         run: pnpm exec vitest run packages/adapters/src/redis/redis.testcontainers.test.ts --testTimeout=120000

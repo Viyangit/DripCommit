@@ -114,6 +114,8 @@ describe("CLI e2e", () => {
     const root = await mkdtemp(path.join(tmpdir(), "drip-cli-flush-"));
     dirs.push(root);
     await git(root, ["init", "-b", "main"]);
+    await git(root, ["config", "user.email", "t@example.com"]);
+    await git(root, ["config", "user.name", "t"]);
     await writeFile(path.join(root, "a.txt"), "a\n");
     await git(root, ["add", "."]);
     await git(root, ["commit", "-m", "i"]);
