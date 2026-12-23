@@ -1,0 +1,202 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`CLI help snapshots > help for abort 1`] = `
+"Usage: dripcommit abort [options] [path]
+
+Abort the plan (terminal failure)
+
+Arguments:
+  path        repository path (default: ".")
+
+Options:
+  --yes       Confirm abort (default: false)
+  -h, --help  display help for command
+"
+`;
+
+exports[`CLI help snapshots > help for approve 1`] = `
+"Usage: dripcommit approve [options] [path]
+
+Approve the draft plan
+
+Arguments:
+  path        repository path (default: ".")
+
+Options:
+  -h, --help  display help for command
+"
+`;
+
+exports[`CLI help snapshots > help for flush 1`] = `
+"Usage: dripcommit flush [options] [path]
+
+Publish all remaining commits (stops on first failure)
+
+Arguments:
+  path        repository path (default: ".")
+
+Options:
+  --yes       Confirm destructive flush (default: false)
+  --dry-run   Do not mutate git or plan state (default: false)
+  -h, --help  display help for command
+"
+`;
+
+exports[`CLI help snapshots > help for init 1`] = `
+"Usage: dripcommit init [options] [path]
+
+Create DripCommit config only
+
+Arguments:
+  path        repository path (default: ".")
+
+Options:
+  -h, --help  display help for command
+"
+`;
+
+exports[`CLI help snapshots > help for pause 1`] = `
+"Usage: dripcommit pause [options] [path]
+
+Pause a scheduled or running plan
+
+Arguments:
+  path        repository path (default: ".")
+
+Options:
+  -h, --help  display help for command
+"
+`;
+
+exports[`CLI help snapshots > help for plan 1`] = `
+"Usage: dripcommit plan [options] [path]
+
+Create or replace a draft plan
+
+Arguments:
+  path        repository path (default: ".")
+
+Options:
+  --force     Overwrite an edited or existing plan (default: false)
+  -h, --help  display help for command
+"
+`;
+
+exports[`CLI help snapshots > help for resume 1`] = `
+"Usage: dripcommit resume [options] [path]
+
+Resume a paused plan
+
+Arguments:
+  path        repository path (default: ".")
+
+Options:
+  -h, --help  display help for command
+"
+`;
+
+exports[`CLI help snapshots > help for retry 1`] = `
+"Usage: dripcommit retry [options] [path]
+
+Move a failed plan back to scheduled
+
+Arguments:
+  path        repository path (default: ".")
+
+Options:
+  -h, --help  display help for command
+"
+`;
+
+exports[`CLI help snapshots > help for run 1`] = `
+"Usage: dripcommit run [options] [path]
+
+Publish at most one commit (GitHub Action entrypoint)
+
+Arguments:
+  path        repository path (default: ".")
+
+Options:
+  --dry-run   Do not mutate git or plan state (default: false)
+  -h, --help  display help for command
+"
+`;
+
+exports[`CLI help snapshots > help for schedule 1`] = `
+"Usage: dripcommit schedule [options] [path]
+
+Schedule publishing and write the GitHub Actions workflow
+
+Arguments:
+  path               repository path (default: ".")
+
+Options:
+  --cron <expr>      Cron expression
+  --timezone <tz>    IANA timezone (default: "UTC")
+  --days <days>      Days window mode (e.g. weekdays)
+  --window <window>  Time window (e.g. 09:00-17:00)
+  --jitter <jitter>  Jitter duration (e.g. 30m)
+  --force            Overwrite existing workflow (default: false)
+  --dry-run          Preview without writing (default: false)
+  -h, --help         display help for command
+"
+`;
+
+exports[`CLI help snapshots > help for status 1`] = `
+"Usage: dripcommit status [options] [path]
+
+Show plan status
+
+Arguments:
+  path        repository path (default: ".")
+
+Options:
+  -h, --help  display help for command
+"
+`;
+
+exports[`CLI help snapshots > help for validate 1`] = `
+"Usage: dripcommit validate [options] [path]
+
+Validate each commit's cumulative tree with its verification command
+
+Arguments:
+  path            repository path (default: ".")
+
+Options:
+  --timeout <ms>  Per-command timeout in milliseconds (default: "120000")
+  -h, --help      display help for command
+"
+`;
+
+exports[`CLI help snapshots > root help 1`] = `
+"Usage: dripcommit [options] [command]
+
+Split a finished project into verified commits and publish them on a schedule
+
+Options:
+  -V, --version              output the version number
+  --json                     Machine-readable JSON on stdout (default: false)
+  --debug                    Print stack traces on stderr (default: false)
+  -h, --help                 display help for command
+
+Commands:
+  init [path]                Create DripCommit config only
+  plan [options] [path]      Create or replace a draft plan
+  approve [path]             Approve the draft plan
+  schedule [options] [path]  Schedule publishing and write the GitHub Actions
+                             workflow
+  status [path]              Show plan status
+  validate [options] [path]  Validate each commit's cumulative tree with its
+                             verification command
+  pause [path]               Pause a scheduled or running plan
+  resume [path]              Resume a paused plan
+  run [options] [path]       Publish at most one commit (GitHub Action
+                             entrypoint)
+  flush [options] [path]     Publish all remaining commits (stops on first
+                             failure)
+  retry [path]               Move a failed plan back to scheduled
+  abort [options] [path]     Abort the plan (terminal failure)
+  help [command]             display help for command
+"
+`;
