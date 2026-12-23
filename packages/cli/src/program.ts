@@ -263,10 +263,15 @@ export function buildProgram(): Command {
     .description("Publish at most one commit (GitHub Action entrypoint)")
     .argument("[path]", "repository path", ".")
     .option("--dry-run", "Do not mutate git or plan state", false)
+    .option("--source <dir>", "Folder with the finished project (default: repository path)")
     .action(async (repoPath: string, _opts, cmd: Command) => {
       await runCommand(cmd, async () => {
         const opts = globals(cmd);
-        const result = await runOnce(repoPath, { dryRun: Boolean(opts.dryRun) });
+        const source = cmd.getOptionValue("source") as string | undefined;
+        const result = await runOnce(repoPath, {
+          dryRun: Boolean(opts.dryRun),
+          ...(source ? { sourceRoot: source } : {}),
+        });
         const messages: Record<string, string> = {
           published: result.dryRun
             ? `Would publish commit ${result.index} (dry run; nothing pushed)`
@@ -295,11 +300,16 @@ export function buildProgram(): Command {
     .argument("[path]", "repository path", ".")
     .option("--yes", "Confirm destructive flush", false)
     .option("--dry-run", "Do not mutate git or plan state", false)
+    .option("--source <dir>", "Folder with the finished project (default: repository path)")
     .action(async (repoPath: string, _opts, cmd: Command) => {
       await runCommand(cmd, async () => {
         const opts = globals(cmd);
         requireYes(opts, "flush");
-        const result = await flushPlan(repoPath, { dryRun: Boolean(opts.dryRun) });
+        const source = cmd.getOptionValue("source") as string | undefined;
+        const result = await flushPlan(repoPath, {
+          dryRun: Boolean(opts.dryRun),
+          ...(source ? { sourceRoot: source } : {}),
+        });
         if (result.error) {
           if (opts.json) {
             process.stdout.write(

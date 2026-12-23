@@ -12,6 +12,7 @@ import {
 } from "../../domain/planStateMachine.js";
 import { IllegalTransitionError, InvalidScheduleError } from "../../domain/errors.js";
 import { createPublisher, LockAcquireError, type PublishGitPort } from "../publisher.js";
+import { assertWithinRepoRoot } from "../pathPolicy.js";
 import { createExecaGit } from "../../infra/execaGit.js";
 import { AppError } from "./errors.js";
 import { createFileLock } from "./fileLock.js";
@@ -359,11 +360,20 @@ export async function abortPlan(repoRoot: string): Promise<Plan> {
 
 export type RunAction = "published" | "paused" | "noop" | "completed";
 
+export interface RunOptions {
+  dryRun?: boolean;
+  git?: PublishGitPort;
+  worktreePath?: string;
+  /** Folder holding the finished project (e.g. a checkout of drip-source). Defaults to the repo root. */
+  sourceRoot?: string;
+}
+
 export async function runOnce(
   repoRoot: string,
-  options: { dryRun?: boolean; git?: PublishGitPort; worktreePath?: string } = {},
+  options: RunOptions = {},
 ): Promise<{ action: RunAction; plan: Plan; index?: number; dryRun: boolean }> {
   const root = path.resolve(repoRoot);
+  const sourceRoot = path.resolve(options.sourceRoot ?? root);
   const plan = await readPlan(root);
 
   if (plan.status === "paused") {
@@ -380,6 +390,17 @@ export async function runOnce(
       "NOT_SCHEDULED",
       `Plan status is ${plan.status}`,
       "run dripcommit schedule",
+      2,
+    );
+  }
+
+  try {
+    await access(sourceRoot);
+  } catch {
+    throw new AppError(
+      "SOURCE_MISSING",
+      `Source folder not found: ${sourceRoot}`,
+      "pass --source pointing at the finished project (e.g. a checkout of drip-source)",
       2,
     );
   }
@@ -453,12 +474,19 @@ export async function runOnce(
         }
         const files = [];
         for (const rel of group.files) {
+          const absolute = assertWithinRepoRoot(sourceRoot, rel);
+          let content: string;
           try {
-            const content = await readFile(path.join(root, rel), "utf8");
-            files.push({ path: rel, content });
+            content = await readFile(absolute, "utf8");
           } catch {
-            files.push({ path: rel, content: "" });
+            throw new AppError(
+              "SOURCE_FILE_MISSING",
+              `Planned file ${rel} is missing from ${sourceRoot}`,
+              "restore the file in the source folder or edit the plan",
+              2,
+            );
           }
+          files.push({ path: rel, content });
         }
         return files;
       },
@@ -516,7 +544,7 @@ export async function validatePlanRepo(
 
 export async function flushPlan(
   repoRoot: string,
-  options: { dryRun?: boolean; git?: PublishGitPort; worktreePath?: string } = {},
+  options: RunOptions = {},
 ): Promise<{
   published: number[];
   failedAt?: number;

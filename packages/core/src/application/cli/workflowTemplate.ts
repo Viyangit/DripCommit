@@ -185,6 +185,18 @@ jobs:
         shell: bash
         run: sleep "\${{ steps.gate.outputs.sleep || 0 }}"
 
+      - name: Load finished project from drip-source
+        if: steps.gate.outputs.skip != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! git fetch origin drip-source; then
+            echo "Missing drip-source branch. Push the finished project with: git push origin HEAD:drip-source"
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/drip-source"
+          git archive FETCH_HEAD | tar -x -C "$RUNNER_TEMP/drip-source"
+
       - name: Publish one drip commit
         id: publish
         if: steps.gate.outputs.skip != 'true'
@@ -192,7 +204,7 @@ jobs:
         run: |
           set -euo pipefail
           set +e
-          OUTPUT=$(node "$RUNNER_TEMP/dripcommit/packages/cli/dist/bin.js" run --json)
+          OUTPUT=$(node "$RUNNER_TEMP/dripcommit/packages/cli/dist/bin.js" run --json --source "$RUNNER_TEMP/drip-source")
           CODE=$?
           set -e
           printf '%s\\n' "$OUTPUT"

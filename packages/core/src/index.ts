@@ -81,6 +81,7 @@ export {
   validatePlanRepo,
   type EditPlanInput,
   type RunAction,
+  type RunOptions,
 } from "./application/cli/useCases.js";
 export type { BuiltInventory } from "./application/planner/inventory.js";
 export {

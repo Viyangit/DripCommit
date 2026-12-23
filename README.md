@@ -31,6 +31,30 @@ Optional: `dripcommit validate` runs each commit’s cumulative verification com
 3. The job runs `dripcommit run`, which takes a per-repo lock, verifies the next commit, and pushes **one** commit with a `Drip-Id: <planId>:<index>` trailer.
 4. Idempotency: if that trailer already exists on the remote, the run marks the plan forward without pushing again.
 
+### Branch layout on GitHub
+
+The Action only sees what is pushed, so the finished project and the published history live on different branches:
+
+| Branch | Holds |
+|---|---|
+| `drip-source` | The finished project. Each run copies the next commit's files from here (`dripcommit run --source`). |
+| `main` | The published history. Starts with an empty first commit plus `.github/workflows/drip.yml` and `.drip/`; drip commits land here one per run. |
+| `drip-state` | Plan progress written back by the Action after each run (created automatically). |
+
+Setup, from a clone of the finished project:
+
+```bash
+git push origin HEAD:drip-source            # the finished project
+git checkout --orphan drip-main             # new history; working files stay on disk
+git rm -r --cached -q .
+git commit --allow-empty -m "chore: start drip"
+git add .github/workflows/drip.yml .drip/plan.json
+git commit -m "chore: add dripcommit schedule"
+git push -u origin drip-main:main
+```
+
+Then trigger the workflow from the Actions tab (or wait for the cron). Current limits: the push target is hard-coded to `main`, and the Action builds the CLI from `Viyangit/DripCommit@main` because the package is not on npm.
+
 Honest timestamps: commits use the system clock at push time. DripCommit never sets `GIT_AUTHOR_DATE` / `GIT_COMMITTER_DATE` or `--date`.
 
 ## Architecture

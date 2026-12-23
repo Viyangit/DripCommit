@@ -33,12 +33,13 @@ exports[`CLI help snapshots > help for flush 1`] = `
 Publish all remaining commits (stops on first failure)
 
 Arguments:
-  path        repository path (default: ".")
+  path            repository path (default: ".")
 
 Options:
-  --yes       Confirm destructive flush (default: false)
-  --dry-run   Do not mutate git or plan state (default: false)
-  -h, --help  display help for command
+  --yes           Confirm destructive flush (default: false)
+  --dry-run       Do not mutate git or plan state (default: false)
+  --source <dir>  Folder with the finished project (default: repository path)
+  -h, --help      display help for command
 "
 `;
 
@@ -114,11 +115,12 @@ exports[`CLI help snapshots > help for run 1`] = `
 Publish at most one commit (GitHub Action entrypoint)
 
 Arguments:
-  path        repository path (default: ".")
+  path            repository path (default: ".")
 
 Options:
-  --dry-run   Do not mutate git or plan state (default: false)
-  -h, --help  display help for command
+  --dry-run       Do not mutate git or plan state (default: false)
+  --source <dir>  Folder with the finished project (default: repository path)
+  -h, --help      display help for command
 "
 `;
 
