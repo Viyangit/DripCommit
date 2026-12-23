@@ -268,7 +268,9 @@ export function buildProgram(): Command {
         const opts = globals(cmd);
         const result = await runOnce(repoPath, { dryRun: Boolean(opts.dryRun) });
         const messages: Record<string, string> = {
-          published: `Published commit ${result.index}`,
+          published: result.dryRun
+            ? `Would publish commit ${result.index} (dry run; nothing pushed)`
+            : `Published commit ${result.index}`,
           paused: "Plan is paused; nothing published",
           completed: "Plan already completed; nothing pending",
           noop: "Nothing to publish",
@@ -278,6 +280,7 @@ export function buildProgram(): Command {
           {
             action: result.action,
             planId: result.plan.id,
+            status: result.plan.status,
             index: result.index,
             dryRun: result.dryRun,
           },

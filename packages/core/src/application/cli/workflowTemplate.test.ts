@@ -23,4 +23,28 @@ describe("renderDripWorkflow", () => {
     expect(yaml).toContain("Asia/Kolkata");
     expect(yaml).toContain("45m");
   });
+
+  it("builds the CLI from the tool repo instead of npx", () => {
+    const yaml = renderDripWorkflow({
+      schedule: { cron: "0 9 * * *", timezone: "UTC" },
+      tool: { repository: "acme/dripcommit", ref: "v1" },
+    });
+    expect(yaml).not.toContain("npx");
+    expect(yaml).toContain('--branch "v1" "https://github.com/acme/dripcommit.git"');
+    expect(yaml).toContain('node "$RUNNER_TEMP/dripcommit/packages/cli/dist/bin.js" run --json');
+  });
+
+  it("sets git identity before publishing", () => {
+    const yaml = renderDripWorkflow({ schedule: { cron: "0 9 * * *", timezone: "UTC" } });
+    const identity = yaml.indexOf('git config user.name "github-actions[bot]"');
+    const publish = yaml.indexOf("bin.js\" run --json");
+    expect(identity).toBeGreaterThan(-1);
+    expect(identity).toBeLessThan(publish);
+  });
+
+  it("can disable itself: actions write permission and disable on the final publish", () => {
+    const yaml = renderDripWorkflow({ schedule: { cron: "0 9 * * *", timezone: "UTC" } });
+    expect(yaml).toContain("actions: write");
+    expect(yaml).toContain("steps.publish.outputs.status == 'completed'");
+  });
 });

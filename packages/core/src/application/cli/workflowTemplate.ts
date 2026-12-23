@@ -1,7 +1,19 @@
 import type { Schedule } from "../../domain/planStateMachine.js";
 
+/** Where the Action fetches and builds the DripCommit CLI (the package is not on npm). */
+export interface DripToolSource {
+  repository: string;
+  ref: string;
+}
+
+export const DEFAULT_TOOL_SOURCE: DripToolSource = {
+  repository: "Viyangit/DripCommit",
+  ref: "main",
+};
+
 export interface WorkflowTemplateInput {
   schedule: Schedule;
+  tool?: DripToolSource;
 }
 
 /**
@@ -15,6 +27,7 @@ export function renderDripWorkflow(input: WorkflowTemplateInput): string {
   const days = input.schedule.days ?? "";
   const window = input.schedule.window ?? "";
   const jitter = input.schedule.jitter ?? "0m";
+  const tool = input.tool ?? DEFAULT_TOOL_SOURCE;
 
   return `name: dripcommit
 
@@ -29,6 +42,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: drip-\${{ github.repository }}
@@ -60,7 +74,26 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
+
+      - name: Build DripCommit CLI
+        shell: bash
+        env:
+          COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch "${tool.ref}" "https://github.com/${tool.repository}.git" "$RUNNER_TEMP/dripcommit"
+          cd "$RUNNER_TEMP/dripcommit"
+          corepack enable
+          pnpm install --frozen-lockfile
+          pnpm --filter @dripcommit/core build
+          pnpm --filter @dripcommit/cli build
+
+      - name: Configure git identity
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
       - name: Schedule gate (timezone, skip days)
         id: gate
@@ -159,13 +192,15 @@ jobs:
         run: |
           set -euo pipefail
           set +e
-          OUTPUT=$(npx --yes dripcommit run --json)
+          OUTPUT=$(node "$RUNNER_TEMP/dripcommit/packages/cli/dist/bin.js" run --json)
           CODE=$?
           set -e
           printf '%s\\n' "$OUTPUT"
           printf '%s\\n' "$OUTPUT" > /tmp/drip-run.json
           ACTION=$(node -e "let j={}; try{j=JSON.parse(require('fs').readFileSync('/tmp/drip-run.json','utf8'))}catch{}; process.stdout.write(j.action||'')")
+          STATUS=$(node -e "let j={}; try{j=JSON.parse(require('fs').readFileSync('/tmp/drip-run.json','utf8'))}catch{}; process.stdout.write(j.status||'')")
           echo "action=$ACTION" >> "$GITHUB_OUTPUT"
+          echo "status=$STATUS" >> "$GITHUB_OUTPUT"
           if [[ "$ACTION" == "completed" || "$ACTION" == "paused" || "$ACTION" == "noop" ]]; then
             exit 0
           fi
@@ -180,8 +215,6 @@ jobs:
           # Stash updated state from the working tree
           rm -rf /tmp/drip-state-copy
           cp -a .drip /tmp/drip-state-copy
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git config user.name "github-actions[bot]"
           git fetch origin drip-state:drip-state 2>/dev/null || true
           if git rev-parse --verify origin/drip-state >/dev/null 2>&1; then
             git checkout -B drip-state origin/drip-state
@@ -200,7 +233,7 @@ jobs:
           git push origin HEAD:drip-state
 
       - name: Disable workflow when plan completes
-        if: steps.publish.outputs.action == 'completed'
+        if: steps.publish.outputs.action == 'completed' || steps.publish.outputs.status == 'completed'
         env:
           GH_TOKEN: \${{ secrets.GITHUB_TOKEN }}
         shell: bash

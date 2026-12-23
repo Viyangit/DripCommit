@@ -13,6 +13,7 @@ async function git(cwd: string, args: string[]): Promise<void> {
 async function runCli(
   repo: string,
   args: string[],
+  json = true,
 ): Promise<{ code: number; stdout: string; stderr: string }> {
   const program = buildProgram();
   program.exitOverride();
@@ -31,7 +32,7 @@ async function runCli(
 
   let code = 0;
   try {
-    await program.parseAsync(["node", "dripcommit", "--json", ...args, repo]);
+    await program.parseAsync(["node", "dripcommit", ...(json ? ["--json"] : []), ...args, repo]);
     code = typeof process.exitCode === "number" ? process.exitCode : 0;
   } catch (error) {
     if (typeof process.exitCode === "number") {
@@ -107,6 +108,34 @@ describe("CLI e2e", () => {
       ok: false,
       code: "PLAN_MISSING",
       fix: "run dripcommit init",
+    });
+  });
+
+  it("run --dry-run says it would publish and reports plan status", async () => {
+    const root = await mkdtemp(path.join(tmpdir(), "drip-cli-dry-"));
+    dirs.push(root);
+    await git(root, ["init", "-b", "main"]);
+    await git(root, ["config", "user.email", "t@example.com"]);
+    await git(root, ["config", "user.name", "t"]);
+    await writeFile(path.join(root, "a.txt"), "a\n");
+    await git(root, ["add", "."]);
+    await git(root, ["commit", "-m", "i"]);
+    await runCli(root, ["init"]);
+    await runCli(root, ["plan"]);
+    await runCli(root, ["approve"]);
+    await runCli(root, ["schedule", "--cron", "0 9 * * *", "--timezone", "UTC"]);
+
+    const text = await runCli(root, ["run", "--dry-run"], false);
+    expect(text.code).toBe(0);
+    expect(text.stdout).toContain("Would publish commit 0");
+    expect(text.stdout).not.toContain("Published");
+
+    const json = await runCli(root, ["run", "--dry-run"]);
+    expect(JSON.parse(json.stdout)).toMatchObject({
+      ok: true,
+      action: "published",
+      dryRun: true,
+      status: "scheduled",
     });
   });
 
