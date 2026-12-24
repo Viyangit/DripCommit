@@ -9,7 +9,7 @@ Senior TypeScript work on a CLI, MCP server, and GitHub Action that splits a fin
 
 ## Architecture (monorepo)
 
-Packages: `packages/core` (domain + application), `packages/adapters` (git/GitHub/LLM/storage/secrets), `packages/cli`, `packages/mcp`. Action template ships with CLI schedule output; hosted platform is later.
+Packages: `packages/core` (domain + application), `packages/adapters` (git/GitHub/storage/secrets), `packages/cli`, `packages/mcp`. Action template ships with CLI schedule output; hosted platform is later.
 
 Layers: **interface** (CLI, MCP) → **application** (planner, validator, scheduler, publisher, state manager) → **domain** (Plan, CommitGroup, Schedule, Run, Policy; pure functions) → **infrastructure** (adapters). Domain: no I/O, no clock, no network—inject via interfaces. External calls go through adapters with timeout, retry+jitter, circuit breaker. System `git` via **execa** only.
 
@@ -20,7 +20,7 @@ Layers: **interface** (CLI, MCP) → **application** (planner, validator, schedu
 3. Every drip commit has a `Drip-Id: <planId>:<commitIndex>` trailer; check the remote for it before pushing.
 4. A scheduled run pushes one verified commit by default. Only `flush` may push more, and only on explicit request.
 5. Never log or commit secrets; secret-scan before every push; tokens only in keychain / GitHub secrets.
-6. Reject any path outside the repo root. Never send secret-matching content to the LLM.
+6. Reject any path outside the repo root. Secret-matching files never enter the plan inventory.
 
 ## Conventions
 
@@ -35,7 +35,7 @@ Layers: **interface** (CLI, MCP) → **application** (planner, validator, schedu
 2. Git adapter + local publisher (one commit from a plan)
 3. CLI: init, plan, approve, schedule, status, pause, resume, flush
 4. GitHub Action template + idempotent daily run
-5. LLM planner behind interface + heuristic fallback
+5. Rule-based planner (no LLM; see `docs/adr/004-rule-based-planner.md`)
 6. MCP wrapping the same core
 7. Hosted mode (API, queue, rate limits, dashboard)
 

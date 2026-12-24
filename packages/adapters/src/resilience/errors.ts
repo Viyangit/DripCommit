@@ -94,7 +94,6 @@ export function isCircuitFailure(error: unknown): boolean {
   if (error instanceof Error) {
     const name = error.name;
     return (
-      name === "LlmTimeoutError" ||
       name === "TimeoutError" ||
       name === "AbortError" ||
       /timeout|ECONNRESET|ETIMEDOUT|EAI_AGAIN/i.test(error.message)

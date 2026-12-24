@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createGitHubClient } from "../github/client.js";
 import { createCircuitBreaker } from "../resilience/index.js";
-import { createHttpLlm } from "../llm/httpLlm.js";
 import { redactSecrets } from "./redact.js";
 
 describe("secret redaction", () => {
@@ -31,22 +30,6 @@ describe("secret redaction", () => {
     await expect(gh.getRepository("a", "b")).rejects.toSatisfy((err: unknown) => {
       const msg = err instanceof Error ? err.message : String(err);
       return !msg.includes(token) && !msg.includes("ghp_");
-    });
-
-    const llm = createHttpLlm({
-      baseUrl: "https://llm.test/v1",
-      apiKey: "sk-abcdefghijklmnopqrstuvwxyz",
-      fetch: async () =>
-        new Response(`unauthorized sk-abcdefghijklmnopqrstuvwxyz`, { status: 401 }),
-      breaker: createCircuitBreaker({ failureThreshold: 10 }),
-      backoff: { maxAttempts: 1, sleep: async () => undefined },
-    });
-
-    await expect(
-      llm.complete({ prompt: "x", timeoutMs: 1000, maxTokens: 10, temperature: 0 }),
-    ).rejects.toSatisfy((err: unknown) => {
-      const msg = err instanceof Error ? err.message : String(err);
-      return !msg.includes("sk-abcdefghijklmnopqrstuvwxyz");
     });
   });
 });

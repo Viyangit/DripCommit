@@ -125,19 +125,11 @@ export type {
   PlannerResult,
   VerificationKey,
 } from "./ports/plannerPort.js";
-export type { LlmPort, LlmRequest, LlmResponse, LlmUsage } from "./ports/llmPort.js";
-export { LlmProviderError, LlmRateLimitError, LlmTimeoutError } from "./ports/llmPort.js";
 export { createHeuristicPlanner } from "./application/planner/heuristicPlanner.js";
-export { createLlmPlanner } from "./application/planner/llmPlanner.js";
-export { createFakeLlm } from "./application/planner/fakeLlm.js";
-export {
-  buildPlannerPrompt,
-  plannerOutputJsonSchema,
-  TINY_REPO_THRESHOLD_FILES,
-} from "./application/planner/prompt.js";
 export {
   buildInventoryFromRepo,
   defaultTargetCommitCount,
+  TINY_REPO_THRESHOLD_FILES,
 } from "./application/planner/inventory.js";
 export { mapVerification, detectRepoScripts } from "./application/planner/mapVerification.js";
 export { plannerResultToPlan } from "./application/planner/toPlan.js";

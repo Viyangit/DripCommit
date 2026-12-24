@@ -35,7 +35,7 @@ export interface PlannedCommitGroup {
 
 export interface PlannerResult {
   commitGroups: PlannedCommitGroup[];
-  source: "llm" | "heuristic";
+  source: "heuristic";
 }
 
 export interface PlannerPort {

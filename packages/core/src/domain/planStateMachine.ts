@@ -45,7 +45,7 @@ export interface Run {
   startedAt: string;
 }
 
-export type PlanSource = "llm" | "heuristic";
+export type PlanSource = "heuristic";
 
 export interface Plan {
   id: string;

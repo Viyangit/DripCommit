@@ -41,7 +41,7 @@ export const PlanJsonSchema = z.object({
   statusBeforePause: z.enum(["scheduled", "running"]).optional(),
   failureReason: z.string().optional(),
   lastAppliedAt: z.string().datetime({ offset: true }).optional(),
-  source: z.enum(["llm", "heuristic"]).optional(),
+  source: z.enum(["heuristic"]).optional(),
 });
 
 export type PlanJson = z.infer<typeof PlanJsonSchema>;

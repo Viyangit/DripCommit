@@ -27,8 +27,6 @@ export {
   type GitHubClientOptions,
 } from "./github/client.js";
 
-export { createHttpLlm, type HttpLlmOptions } from "./llm/httpLlm.js";
-
 export {
   createIoredisClient,
   createMemoryRedis,

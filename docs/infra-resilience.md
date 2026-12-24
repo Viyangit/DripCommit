@@ -12,9 +12,6 @@ Every behavioural claim below links to a concrete test name.
 | GitHub secondary rate limit | Octokit `onSecondaryRateLimit` retries then succeeds | `retries secondary rate limit` |
 | GitHub repeated 5xx | Circuit opens; subsequent calls fast-fail with `CircuitOpenError` | `opens circuit after consecutive failures` |
 | GitHub 401 | Fails immediately; circuit stays closed | `401 does not open the circuit` |
-| LLM 429 | Honours `Retry-After`, retries, succeeds | `honours 429 Retry-After` |
-| LLM timeout on write | No blind retry; timeouts count toward circuit | `does not blindly retry timed-out writes; timeouts open the circuit` |
-| Independent breakers | GitHub open does not open LLM breaker | `GitHub and LLM breakers are independent` |
 | Huge Retry-After | Fails with `RetryAfterTooLargeError` | `huge Retry-After fails with RetryAfterTooLargeError` |
 | Permission 403 / 401 / 404 | Never count toward circuit | `401 permission-403 and 404 never count toward the circuit breaker` |
 | Rate-limit 403 | Counts toward circuit | `403 rate-limit signals count toward the circuit` |

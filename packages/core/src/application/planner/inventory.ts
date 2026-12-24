@@ -2,8 +2,9 @@ import { createHash } from "node:crypto";
 import { readFile, readdir, stat } from "node:fs/promises";
 import path from "node:path";
 import type { ImportEdge, InventoryEntry } from "../../ports/plannerPort.js";
-import { TINY_REPO_THRESHOLD_FILES } from "./prompt.js";
 import { contentMatchesSecret, isSecretPath } from "./secrets.js";
+
+export const TINY_REPO_THRESHOLD_FILES = 8;
 
 const IGNORE_DIR_NAMES = new Set([
   ".git",

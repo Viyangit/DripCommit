@@ -67,7 +67,7 @@ flowchart TB
     GHA[GitHub Action drip.yml]
   end
   subgraph application [Application]
-    Planner[Planner]
+    Planner[Rule-based planner]
     Validator[Validator]
     Publisher[Publisher]
     FSM[Plan state machine use cases]
@@ -78,7 +78,6 @@ flowchart TB
   subgraph infra [Adapters]
     Git[execa Git]
     GH[Octokit GitHub]
-    LLM[HTTP LLM]
     Redis[Redis lock and rate limit]
   end
   CLI --> FSM
@@ -88,7 +87,6 @@ flowchart TB
   FSM --> Planner
   FSM --> Validator
   Publisher --> Git
-  Planner --> LLM
   GH --> Redis
 ```
 

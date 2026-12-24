@@ -7,7 +7,7 @@ import type {
   PlannerResult,
   VerificationKey,
 } from "../../ports/plannerPort.js";
-import { TINY_REPO_THRESHOLD_FILES } from "./prompt.js";
+import { TINY_REPO_THRESHOLD_FILES } from "./inventory.js";
 import { sanitizeCommitMessage } from "./sanitize.js";
 
 function topFolder(filePath: string): string {
