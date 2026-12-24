@@ -23,7 +23,6 @@ export interface PlannerInput {
   files: InventoryEntry[];
   importEdges: ImportEdge[];
   stackHints?: string[];
-  targetCommitCount: number;
 }
 
 export interface PlannedCommitGroup {

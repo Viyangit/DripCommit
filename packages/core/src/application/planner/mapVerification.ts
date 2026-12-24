@@ -9,11 +9,11 @@ export interface RepoScripts {
 export function mapVerification(key: VerificationKey, scripts: RepoScripts = {}): string {
   switch (key) {
     case "install":
-      return scripts.install ?? "npm install";
+      return scripts.install ?? "none";
     case "build":
-      return scripts.build ?? "npm run build";
+      return scripts.build ?? "none";
     case "test":
-      return scripts.test ?? "npm test";
+      return scripts.test ?? "none";
     case "none":
       return "none";
     default: {

@@ -13,12 +13,11 @@ function inventory(paths: string[]): InventoryEntry[] {
   return paths.map((path) => ({ path, kind: "text" as const, bytes: 10, preview: "x" }));
 }
 
-function baseInput(paths: string[], target = 5): PlannerInput {
+function baseInput(paths: string[]): PlannerInput {
   return {
     files: inventory(paths),
     importEdges: [],
     stackHints: ["node"],
-    targetCommitCount: target,
   };
 }
 
@@ -79,7 +78,7 @@ describe("heuristic planner", () => {
       "tests/a.test.ts",
       "README.md",
     ];
-    const result = await createHeuristicPlanner().plan(baseInput(paths, 5));
+    const result = await createHeuristicPlanner().plan(baseInput(paths));
     expect(result.source).toBe("heuristic");
     const all = result.commitGroups.flatMap((g) => g.files).sort();
     expect(all).toEqual([...paths].sort());

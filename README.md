@@ -20,6 +20,7 @@ pnpm --filter @dripcommit/cli exec dripcommit schedule --cron "0 9 * * 1-5" --ti
 pnpm --filter @dripcommit/cli exec dripcommit status
 ```
 
+`plan` groups files with fixed rules, with no AI involved: tooling first, then source folders, other folders, tests, and docs. See [docs/planner-rules.md](docs/planner-rules.md).  
 Optional: `dripcommit validate` runs each commit’s cumulative verification command.  
 `dripcommit run` publishes **at most one** pending commit (GitHub Action entrypoint).  
 `dripcommit flush --yes` publishes remaining commits (explicit only).
